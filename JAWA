@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Encore — Confession</title>
+    <style>
+        /* ==========================================================================
+           1. DESIGN SYSTEM & VARIABLES (Dark Luxury & Gothic Romance)
+           ========================================================================== */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap');
+
+        :root {
+            --bg-pure: #030303;
+            --bg-dark: #0a0a0a;
+            --wine: #4a0e17;
+            --crimson: #8b0000;
+            --maroon: #2b0004;
+            --silver: #cbd5e1;
+            --slate-400: #94a3b8;
+            --soft-white: #f8fafc;
+            --neon-glow: rgba(139, 0, 0, 0.25);
+            
+            --font-gothic: 'Cinzel', serif;
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+            --transition-smooth: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-pure);
+            color: var(--soft-white);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            scrollbar-width: none; /* Firefox */
+            cursor: default;
+        }
+
+        body::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+
+        /* ==========================================================================
+           2. ATMOSPHERE & CINEMATIC LAYERS (Hujan, Kabut & Efek Film)
+           ========================================================================== */
+        #mouse-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+            background: radial-gradient(circle 0px at 0px 0px, var(--neon-glow) 0%, transparent 70%);
+            will-change: background;
+        }
+
+        .canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        #rainCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Film Grain / Noise Overlay */
+        .vhs-grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.025"/></svg>');
+            opacity: 0.7;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* Ambient Fog */
+        .fog-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% -20%, rgba(74, 14, 23, 0.15), transparent 80%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* ==========================================================================
+           3. UI CONTROLS (Gothic Audio Player)
+           ========================================================================== */
+        .audio-wrapper {
+            position: fixed;
+            top: 40px;
+            right: 40px;
+            z-index: 100;
+        }
+
+        .audio-btn {
+            background: rgba(5, 5, 5, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--silver);
+            padding: 14px 28px;
+            font-family: var(--font-gothic);
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .audio-btn:hover {
+            border-color: var(--crimson);
+            box-shadow: 0 0 20px var(--neon-glow), inset 0 0 10px rgba(139, 0, 0, 0.2);
+            color: var(--soft-white);
+        }
+
+        .audio-btn .status-icon {
+            font-size: 0.9rem;
+            animation: pulse-heart 1.8s infinite ease-in-out;
+        }
+
+        /* ==========================================================================
+           4. EDITORIAL STRUCTURE & LAYOUT
+           ========================================================================== */
+        section {
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 100px 8%;
+            z-index: 5;
+        }
+
+        /* Hero Layout Overrides */
+        #hero-section {
+            height: 100vh;
+            justify-content: space-between;
+            padding-bottom: 50px;
+            padding-top: 150px;
+        }
+
+        .hero-main {
+            text-align: center;
+            max-width: 900px;
+        }
+
+        .scroll-down {
+            font-family: var(--font-gothic);
+            font-size: 0.7rem;
+            letter-spacing: 5px;
+            color: var(--slate-400);
+            text-transform: uppercase;
+            animation: float-slow 4s ease-in-out infinite;
+            opacity: 0.6;
+        }
+
+        /* Asymmetric Layout Grid */
+        .story-container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 18vh;
+        }
+
+        /* Glassmorphism Editorial Card */
+        .editorial-card {
+            background: linear-gradient(145deg, rgba(12, 12, 12, 0.75) 0%, rgba(5, 5, 5, 0.9) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            border-left: 4px solid var(--wine);
+            padding: 70px 60px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            max-width: 720px;
+            width: 100%;
+            align-self: flex-end; /* Right side alignment */
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+            transition: border-color 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .editorial-card:hover {
+            border-left-color: var(--crimson);
+        }
+
+        /* Asymmetric Left Alignment */
+        .editorial-card.left-align {
+            align-self: flex-start;
+            border-left: none;
+            border-right: 4px solid var(--wine);
+        }
+
+        .editorial-card.left-align:hover {
+            border-right-color: var(--crimson);
+        }
+
+        /* ==========================================================================
+           5. TYPOGRAPHY & TEXT ARTISTRY
+           ========================================================================== */
+        .headline-gothic {
+            font-family: var(--font-gothic);
+            font-size: clamp(2.2rem, 5.5vw, 5rem);
+            font-weight: 400;
+            line-height: 1.15;
+            color: var(--soft-white);
+            margin-bottom: 25px;
+            letter-spacing: -1px;
+        }
+
+        .headline-gothic span {
+            color: var(--crimson);
+            text-shadow: 0 0 30px rgba(139, 0, 0, 0.3);
+        }
+
+        .body-editorial {
+            font-family: var(--font-sans);
+            font-size: clamp(1rem, 1.8vw, 1.25rem);
+            font-weight: 300;
+            color: var(--slate-400);
+            line-height: 1.8;
+            letter-spacing: 0.3px;
+        }
+
+        .card-text {
+            font-family: var(--font-sans);
+            font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+            font-weight: 300;
+            line-height: 1.65;
+            color: var(--soft-white);
+            margin-bottom: 25px;
+        }
+
+        .card-punchline {
+            font-family: var(--font-gothic);
+            font-size: clamp(1.3rem, 2.5vw, 2rem);
+            color: var(--crimson);
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ==========================================================================
+           6. THE FINALE (Cinematic Outro)
+           ========================================================================== */
+        #finale-section {
+            background: radial-gradient(circle at center, var(--maroon) 0%, var(--bg-pure) 80%);
+            height: 100vh;
+            justify-content: center;
+        }
+
+        .absolute-statement {
+            font-family: var(--font-gothic);
+            font-size: clamp(3.5rem, 9vw, 8.5rem);
+            font-weight: 700;
+            letter-spacing: 12px;
+            text-align: center;
+            color: var(--soft-white);
+            text-shadow: 0 0 60px rgba(239, 68, 68, 0.35);
+            margin-bottom: 15px;
+            line-height: 1;
+        }
+
+        .credit-signature {
+            font-family: var(--font-sans);
+            font-size: clamp(0.9rem, 1.5vw, 1.2rem);
+            font-weight: 400;
+            letter-spacing: 8px;
+            color: var(--slate-400);
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        /* ==========================================================================
+           7. MOTION & INTERSECTION REVEAL STATES
+           ========================================================================== */
+        .reveal-node {
+            opacity: 0;
+            transform: translateY(70px) scale(0.99);
+            filter: blur(15px);
+            transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 1.4s cubic-bezier(0.16, 1, 0.3, 1),
+                        filter 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, opacity, filter;
+        }
+
+        .reveal-node.activated {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0); opacity: 0.5; }
+            50% { transform: translateY(-12px); opacity: 0.8; }
+        }
+
+        @keyframes pulse-heart {
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.18); opacity: 1; color: var(--crimson); }
+        }
+
+        /* Responsive Fixes */
+        @media (max-width: 768px) {
+            .editorial-card { padding: 45px 30px; }
+            .audio-wrapper { top: 20px; right: 20px; }
+            section { padding: 80px 6%; }
+            #hero-section { padding-top: 120px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mouse-glow"></div>
+
+    <div class="canvas-container">
+        <canvas id="rainCanvas"></canvas>
+    </div>
+    <div class="vhs-grain"></div>
+    <div class="fog-layer"></div>
+
+    <div class="audio-wrapper">
+        <button class="audio-btn" id="audioToggleBtn">
+            <span class="status-icon">🎸</span>
+            <span id="audioLabel">Enable Sound</span>
+        </button>
+    </div>
+
+    <audio id="ambientBgm" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-gothic-dark-mystery-loop-2882.mp3" type="audio/mpeg">
+    </audio>
+
+    <section id="hero-section">
+        <div></div>
+        <div class="hero-main reveal-node">
+            <h1 class="headline-gothic">Midnight <span>Playlists</span> & Loud Guitars.</h1>
+            <p class="body-editorial" style="max-width: 600px; margin: 0 auto;">Sebuah arsitektur digital alternatif untuk frekuensi yang spesifik. Scroll perlahan, nikmati distorsinya. 🖤</p>
+        </div>
+        <div class="scroll-down">
+            Garis takdir ada di bawah ↓
+        </div>
+    </section>
+
+    <section>
+        <div class="story-container">
+            
+            <div class="editorial-card reveal-node">
+                <p class="card-text">"Some people show up with traditional flowers, or clean lines written on generic paper."</p>
+                <p class="card-punchline">I made a cinematic space instead. 🥀</p>
+            </div>
+
+            <div class="editorial-card left-align reveal-node">
+                <p class="card-text">"My playlist usually has a lot of heavy, uncompromised, and loud guitars..."</p>
+                <p class="card-punchline">But somehow, you're still the loudest thing inside my head. 😼🎸</p>
+            </div>
+
+            <div class="editorial-card reveal-node">
+                <p class="card-text">"This isn't a dramatic confession scene. No desperate monologues, no dramatic pleading."</p>
+                <p class="card-punchline">Just an absolute, beautiful fact. 🌙</p>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="finale-section">
+        <div class="reveal-node" style="text-align: center;">
+            <h2 class="absolute-statement">I LOVE YOU</h2>
+            <p class="credit-signature">— Azka Pinkman</p>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // ----------------------------------------------------------------------
+            // 1. INTERSECTION OBSERVER (Advanced Scroll Reveal System)
+            // ----------------------------------------------------------------------
+            const nodesToReveal = document.querySelectorAll('.reveal-node');
+            const observerSettings = {
+                root: null,
+                threshold: 0.12,
+                rootMargin: "0px 0px -40px 0px"
+            };
+
+            const editorialObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('activated');
+                    } else {
+                        // Memungkinkan animasi berulang saat user scroll ke atas kembali
+                        entry.target.classList.remove('activated');
+                    }
+                });
+            }, observerSettings);
+
+            nodesToReveal.forEach(node => editorialObserver.observe(node));
+
+
+            // ----------------------------------------------------------------------
+            // 2. SMOOTH LERP MOUSE GLOW TRACKING
+            // ----------------------------------------------------------------------
+            const glowElement = document.getElementById('mouse-glow');
+            let targetX = 0, targetY = 0;
+            let currentX = 0, currentY = 0;
+
+            document.addEventListener('mousemove', (event) => {
+                targetX = event.clientX;
+                targetY = event.clientY;
+            });
+
+            function updateGlowPosition() {
+                // Linear Interpolation (LERP) untuk pergerakan glow yang sangat halus
+                currentX += (targetX - currentX) * 0.08;
+                currentY += (targetY - currentY) * 0.08;
+                
+                glowElement.style.background = `radial-gradient(circle 380px at ${currentX}px ${currentY}px, var(--neon-glow) 0%, transparent 100%)`;
+                requestAnimationFrame(updateGlowPosition);
+            }
+            updateGlowPosition();
+
+
+            // ----------------------------------------------------------------------
+            // 3. CINEMATIC RAIN SYSTEM (Melambat secara mulus di Section Akhir)
+            // ----------------------------------------------------------------------
+            const canvas = document.getElementById('rainCanvas');
+            const canvasCtx = canvas.getContext('2d');
+
+            function configureCanvasSize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            configureCanvasSize();
+            window.addEventListener('resize', configureCanvasSize);
+
+            const totalDrops = 140;
+            const rainDropsArray = [];
+
+            for (let i = 0; i < totalDrops; i++) {
+                rainDropsArray.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    length: Math.random() * 20 + 20,
+                    speed: Math.random() * 10 + 7,
+                    weight: Math.random() * 0.25 + 0.05
+                });
+            }
+
+            function renderAtmosphere() {
+                canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // Deteksi jarak scroll ke section akhir untuk transisi intensitas hujan
+                const finaleSection = document.getElementById('finale-section');
+                const finaleMetrics = finaleSection.getBoundingClientRect();
+                const viewportHeight = window.innerHeight;
+
+                let rainFadeFactor = 1;
+                // Ketika section akhir mulai muncul di layar, kurangi visibilitas hujan
+                if (finaleMetrics.top < viewportHeight) {
+                    rainFadeFactor = Math.max(0, finaleMetrics.top / viewportHeight);
+                }
+
+                canvasCtx.lineWidth = 1;
+
+                for (let i = 0; i < totalDrops; i++) {
+                    const drop = rainDropsArray[i];
+                    
+                    canvasCtx.beginPath();
+                    // Transisi warna/opacity hujan mengikuti kedalaman scroll
+                    canvasCtx.strokeStyle = `rgba(203, 213, 225, ${drop.weight * rainFadeFactor})`;
+                    canvasCtx.moveTo(drop.x, drop.y);
+                    // Efek sudut kemiringan hujan agar lebih sinematik (asap/angin)
+                    canvasCtx.lineTo(drop.x + (drop.speed * 0.04), drop.y + drop.length);
+                    canvasCtx.stroke();
+
+                    // Pergerakan drop yang melambat seiring pudarnya intensitas
+                    drop.y += drop.speed * (rainFadeFactor * 0.6 + 0.4);
+                    drop.x += (drop.speed * 0.04) * (rainFadeFactor * 0.6 + 0.4);
+
+                    if (drop.y > canvas.height) {
+                        drop.y = -drop.length;
+                        drop.x = Math.random() * canvas.width;
+                    }
+                }
+                requestAnimationFrame(renderAtmosphere);
+            }
+            renderAtmosphere();
+
+
+            // ----------------------------------------------------------------------
+            // 4. GOTHIC AUDIO ENGINE & CONTROL
+            // ----------------------------------------------------------------------
+            const audioTrack = document.getElementById('ambientBgm');
+            const toggleButton = document.getElementById('audioToggleBtn');
+            const labelState = document.getElementById('audioLabel');
+            
+            // Set default volume standar studio (30%) agar nyaman di telinga
+            audioTrack.volume = 0.3;
+
+            toggleButton.addEventListener('click', () => {
+                if (audioTrack.paused) {
+                    audioTrack.play().then(() => {
+                        labelState.textContent = "Mute Track";
+                    }).catch(error => {
+                        console.error("Autoplay preventif aktif pada browser.", error);
+                    });
+                } else {
+                    audioTrack.pause();
+                    labelState.textContent = "Play Track";
+                }
+            });
+        });
+    </script>
+</body>
+</html>
